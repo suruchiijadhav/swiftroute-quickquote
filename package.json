@@ -3,9 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node scripts/dev.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
   }
 }

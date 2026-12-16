@@ -11,6 +11,7 @@
 | Once live, only 4 of 9 messages got an AI answer. The free tier kept returning "503 busy" or stalling | Clicking through the live site with a real key | Retry, and ask a second model if the first fails or takes 2 seconds. That gave 16 of 20 inside the time limit |
 | The other 4 of 20 were just slow, so more retries would not help | Logging every attempt with its result and time | After 5 seconds staff get the rules quote, and a late AI answer updates it, unless they have edited or approved it |
 | The AI returned "Business Bay" as the destination, so a trip inside Dubai was declined as out of area | Checking all five conversations on the live site | The AI's place names now go through the same neighbourhood list as the rules |
+| Retries hid the free tier's problems rather than fixing them | One simple request could take up to four calls | Switched from Gemini's free tier to Claude Haiku 5.5. It costs a little, but the two-model workaround is gone. The late-answer update stayed, because any service can be slow |
 
 The common thread is that the dangerous failure is not a crash. It is a confident price that is too low. So anything uncertain is shown to staff, and nothing goes out without approval.
 
@@ -18,6 +19,7 @@ The common thread is that the dangerous failure is not a crash. It is a confiden
 
 - The LLM copes with wording nobody planned for. The rules only know the words on their list.
 - The rules are free, instant and work with no internet. SwiftRoute has outages and almost no budget, so quoting cannot depend on an outside service.
+- Reading a short message is a simple job, so the AI is a small, fast, low-cost model.
 - Both return the same fields through the same check, so the rest of the app does not care which one ran.
 
 ## Why the LLM never sets prices
@@ -36,7 +38,8 @@ The common thread is that the dangerous failure is not a crash. It is a confiden
 
 ## Known limits
 
-- The AI runs on a free tier that is often busy and has a limited quota, so some quotes will say "Offline estimate" even when online.
+- The AI is a paid service, at a small fraction of a cent per message. If the credit runs out, quotes fall back to the rules.
+- `/api/parse` is public and has no rate limit. Request size is capped, and the key needs a spend limit.
 - An unlisted item the rules do not recognise ("laptop") is not flagged. If it is the only item, staff get the template.
 - The rules do not recognise cities outside the region ("London"), so they ask for the delivery city instead of declining.
 - Vehicle choice ignores quantity, so 50 boxes still says van.
@@ -47,7 +50,7 @@ The common thread is that the dangerous failure is not a crash. It is a confiden
 - Replace click-to-chat with the WhatsApp Business API. Copying messages by hand is the first thing that would break.
 - Keep conversations and quotes in a database, so several staff can share one inbox without answering twice.
 - Read availability from real bookings instead of a fixed list, and reserve the slot on approval.
-- Move to a paid AI tier, with a rate limit on `/api/parse`.
+- Put staff sign-in and a rate limit in front of `/api/parse`.
 - Let simple, complete quotes go out automatically, and keep approval for large or uncertain ones.
 
 ## With more time

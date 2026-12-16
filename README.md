@@ -24,8 +24,8 @@ If the route, date or items are missing, staff get one short booking template to
 
 | | Who reads the message | Badge |
 |---|---|---|
-| AI available | Gemini, through `/api/parse` | AI parsed |
-| No internet, no API key, quota used up, or no answer in 5 seconds | Keyword rules in the browser | Offline estimate |
+| AI available | Claude Haiku 5.5, through `/api/parse` | AI parsed |
+| No internet, no API key, usage limit reached, or no answer within 5 seconds | Keyword rules in the browser | Offline estimate |
 
 Both return the same fields, and the same code prices them. If the AI answers a little after 5 seconds, the quote updates itself, unless staff have already edited or approved it. The AI never sets a price. The "Simulate internet outage" switch shows the fallback.
 
@@ -33,16 +33,17 @@ The page must already be open when the connection drops. Loading it for the firs
 
 ## Run it
 
-Needs Node 20 or newer. There is nothing to install.
+Needs Node 20 or newer.
 
 ```
+npm install
 npm start     # http://localhost:3000
 npm test
 ```
 
-To use the AI parser locally, copy `.env.example` to `.env`, add a Gemini API key, and run `node --env-file=.env scripts/dev.js`. On Vercel, set `GEMINI_API_KEY` as an environment variable and redeploy.
+To use the AI parser locally, copy `.env.example` to `.env`, add a Claude API key from platform.claude.com, and run `node --env-file=.env scripts/dev.js`. On Vercel, set `ANTHROPIC_API_KEY` as an environment variable and redeploy.
 
-Use made-up messages only: free-tier AI providers may keep what you send.
+The key is only ever read on the server. The endpoint is public, so set a spend limit on the key. Use made-up messages only.
 
 ## Code
 

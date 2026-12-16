@@ -11,7 +11,8 @@ const LLM_TIMEOUT_MS = 14000; // a late AI answer can still replace it until her
 const REASONS = {
   outage: 'Internet is down, so the built-in rules read this message.',
   no_key: 'No AI key is set, so the built-in rules read this message.',
-  quota: 'The free AI quota is used up, so the built-in rules read this message.',
+  bad_key: 'The AI key was rejected, so the built-in rules read this message.',
+  quota: 'The AI has reached its usage limit, so the built-in rules read this message.',
   slow: 'The AI is slow right now, so the built-in rules read this message. This will update if the AI answers.',
   timeout: 'The AI took too long, so the built-in rules read this message.',
   other: 'The AI could not be reached, so the built-in rules read this message.',
