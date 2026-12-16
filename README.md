@@ -2,6 +2,8 @@
 
 Turns a messy customer message into a delivery quote in seconds.
 
+**Live demo: https://swiftroute-quickquote.vercel.app** (no login needed)
+
 > "2 cartns + washer frm shj to dxb tmrw pls" → Sharjah to Dubai, tomorrow, 2 boxes and 1 washing machine, truck, **AED 200**
 
 SwiftRoute is a fictional delivery company in Dubai, Abu Dhabi and Sharjah. **All customers, messages, prices, bookings and phone numbers here are synthetic.**
