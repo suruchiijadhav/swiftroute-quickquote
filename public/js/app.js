@@ -9,7 +9,7 @@ const SHOW_RULES_AFTER_MS = 5000; // staff never wait longer than this for a quo
 const LLM_TIMEOUT_MS = 14000; // a late AI answer can still replace it until here
 
 const OUTAGE = 'Internet is down, so the built-in rules read this message.';
-const BUSY = 'AI is busy right now, so the built-in rules quoted this. Pricing is identical either way.';
+const BUSY = 'AI is busy right now, so the built-in rules quoted this. Same price list either way.';
 const SAVED = 'Saved AI result for this sample. Your own messages are read live.';
 const STATUS_CLASS = { New: 'new', 'Needs info': 'warn', 'Out of area': 'bad', Quoted: '', Approved: 'ok' };
 
