@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftRoute QuickQuote</title>
+  <meta name="description" content="Turns a messy customer message into a delivery quote in seconds.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1><img src="favicon.svg" alt="" width="28" height="28">SwiftRoute <span>QuickQuote</span></h1>
+    <label class="switch">
+      <input type="checkbox" id="outage" role="switch">
+      <span class="track" aria-hidden="true"></span>
+      Simulate internet outage
+    </label>
+  </header>
+
+  <p class="outage-bar" id="outage-bar" hidden>Internet is down. Quotes still work: the rule-based parser in this browser has taken over.</p>
+
+  <section class="howto" id="howto" aria-label="How to try this">
+    <p><strong>How to try this:</strong> click a conversation, approve a quote, switch on the outage, then type your own message. All customers and prices are made up.</p>
+    <button type="button" class="quiet" id="howto-close">Dismiss</button>
+  </section>
+
+  <main>
+    <section class="inbox" aria-label="Inbox">
+      <form id="try-form" class="try">
+        <label for="try-text">Try your own message</label>
+        <textarea id="try-text" rows="3" maxlength="2000" required placeholder="2 boxes and a TV, Sharjah to Dubai on Friday"></textarea>
+        <button type="submit" class="primary">Get a quote</button>
+      </form>
+      <h2>Inbox</h2>
+      <ul id="list"></ul>
+    </section>
+
+    <section class="chat" id="chat" aria-label="Conversation">
+      <h2 id="chat-name"></h2>
+      <div id="thread" class="thread"></div>
+      <form id="reply-form" class="reply">
+        <label for="reply-text">Add customer reply</label>
+        <div>
+          <textarea id="reply-text" rows="2" maxlength="2000" required placeholder="Type what the customer says next"></textarea>
+          <button type="submit">Add reply</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="quote" id="quote" aria-label="Quote"></section>
+  </main>
+  <p id="live" class="sr" role="status"></p>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
