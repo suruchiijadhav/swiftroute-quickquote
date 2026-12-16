@@ -33,3 +33,20 @@ test('rejects oversized input before calling the LLM', async () => {
   globalThis.fetch = () => assert.fail('should not be called');
   assert.equal((await call([{ from: 'customer', text: 'x'.repeat(2001) }])).reason, 'bad_request');
 });
+test('backup model answers when the first is busy or slow', async () => {
+  const good = gemini('{"items":[{"type":"box","qty":2}]}');
+  const slow = (url, { signal }) => new Promise((_, reject) => { signal.onabort = () => reject(signal.reason); });
+  for (const first of [async () => new Response('', { status: 503 }), slow]) {
+    let n = 0;
+    globalThis.fetch = (...args) => (n++ ? good() : first(...args));
+    const { ok, attempts } = await call();
+    assert.equal(ok, true);
+    assert.equal(attempts.length, 2);
+  }
+});
+test('only one call is made when the first model answers', async () => {
+  let n = 0;
+  globalThis.fetch = () => { n++; return gemini('{"items":[]}')(); };
+  await call();
+  assert.equal(n, 1);
+});

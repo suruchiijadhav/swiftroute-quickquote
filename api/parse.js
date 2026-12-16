@@ -5,7 +5,9 @@ import { ITEMS } from '../public/js/data.js';
 import { todayInUAE, weekday } from '../public/js/dates.js';
 import { normalise } from '../public/js/parser.js';
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+// The second model is tried when the first fails or is slow. Free-tier models are often busy.
+const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+const BACKUP_AFTER_MS = 2000;
 const TIMEOUT_MS = 4500; // the browser gives up at 5000
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -24,6 +26,40 @@ Never guess a missing detail. Never output a price.`;
 
 const fail = (reason, status = 200) => Response.json({ ok: false, reason }, { status });
 
+async function askModel(model, key, chat, today, signal, attempts) {
+  const started = Date.now();
+  const attempt = { model, result: 'cancelled' };
+  attempts.push(attempt);
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: prompt(today) }] },
+        contents: [{ role: 'user', parts: [{ text: chat }] }],
+        generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'minimal' } },
+      }),
+      signal,
+    });
+    attempt.result = res.status;
+    if (!res.ok) {
+      console.error('Gemini error', model, res.status, (await res.text()).slice(0, 300));
+      throw new Error(`status ${res.status}`);
+    }
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text ?? '').join('');
+    const raw = JSON.parse(text);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('not an object');
+    return normalise(raw, today);
+  } catch (err) {
+    if (attempt.result === 200) attempt.result = 'bad_reply';
+    else if (attempt.result === 'cancelled') attempt.result = err.name === 'AbortError' || err.name === 'TimeoutError' ? 'timeout' : 'network';
+    throw err;
+  } finally {
+    attempt.ms = Date.now() - started;
+  }
+}
+
 export async function POST(request) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return fail('no_key');
@@ -40,28 +76,28 @@ export async function POST(request) {
 
   const chat = messages.map((m) => `${m.from === 'staff' ? 'STAFF' : 'CUSTOMER'}: ${m.text}`).join('\n');
   const today = todayInUAE();
+  const attempts = [];
+  const done = new AbortController();
+  const signal = AbortSignal.any([done.signal, AbortSignal.timeout(TIMEOUT_MS)]);
+  const ask = (model) => askModel(model, key, chat, today, signal, attempts);
+
+  const first = ask(MODELS[0]);
+  let timer;
+  // Starts as soon as the first model fails, or after a short wait if it is just slow.
+  const backup = Promise.race([
+    first.then(() => false, () => true),
+    new Promise((resolve) => { timer = setTimeout(resolve, BACKUP_AFTER_MS, true); }),
+  ]).then((needed) => (needed ? ask(MODELS[1]) : first));
+
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: prompt(today) }] },
-        contents: [{ role: 'user', parts: [{ text: chat }] }],
-        generationConfig: { responseMimeType: 'application/json' },
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) {
-      console.error('Gemini error', res.status, (await res.text()).slice(0, 300));
-      return fail(res.status === 429 ? 'quota' : 'llm_error');
-    }
-    const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text ?? '').join('');
-    const raw = JSON.parse(text);
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fail('llm_error');
-    return Response.json({ ok: true, fields: normalise(raw, today) });
-  } catch (err) {
-    console.error('Parse failed:', err.name);
-    return fail(err.name === 'TimeoutError' ? 'timeout' : 'llm_error');
+    const fields = await Promise.any([first, backup]);
+    return Response.json({ ok: true, fields, attempts });
+  } catch {
+    const results = attempts.map((a) => a.result);
+    const reason = results.includes('timeout') ? 'timeout' : results.every((x) => x === 429) ? 'quota' : 'llm_error';
+    return Response.json({ ok: false, reason, attempts });
+  } finally {
+    clearTimeout(timer);
+    done.abort();
   }
 }

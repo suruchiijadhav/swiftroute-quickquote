@@ -9,7 +9,7 @@ const ITEM_WORDS = {
   document: 'documents?|docs?|papers|paperwork|envelopes?|letters?|passports?',
   parcel: 'parcels?|parcles?|packages?|packets?|pkgs?',
   box: 'box|boxes|boxs|bxs?|cartons?|cartns?|cartoons|ctns?|crates?',
-  TV: 'tvs?|televisions?',
+  TV: 'tvs?|televisions?|telly|tellies',
   'washing machine': 'wash(?:ing|ng|in) ?machines?|washers?',
   fridge: 'fridges?|frid?ges?|refrigerators?|refridgerators?|freezers?',
   sofa: 'sofas?|couch|couches|settees?',
@@ -208,14 +208,18 @@ export function normalise(raw, today) {
     const qty = Math.min(999, Math.floor(Number(it?.qty ?? 1)));
     if (type && qty >= 1) counts.set(type, (counts.get(type) ?? 0) + qty);
   }
+  const other = (Array.isArray(raw?.otherItems) ? raw.otherItems : [])
+    .filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim().slice(0, 40));
+  // An LLM sometimes files a priced item ("box") under otherItems.
+  const priced = (s) => Object.keys(ITEMS).find((k) => [k, ITEMS[k].plural].some((w) => w.toLowerCase() === s.toLowerCase()));
+  for (const s of other) if (priced(s) && !counts.has(priced(s))) counts.set(priced(s), 1);
   const f = {
     from: place(raw?.from),
     to: place(raw?.to),
     date: isValidDate(raw?.date) && raw.date >= today ? raw.date : null,
     slot: SLOTS.includes(raw?.slot) ? raw.slot : null,
     items: [...counts].map(([type, qty]) => ({ type, qty })),
-    otherItems: [...new Set((Array.isArray(raw?.otherItems) ? raw.otherItems : [])
-      .filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim().slice(0, 40)))].slice(0, 10),
+    otherItems: [...new Set(other.filter((s) => !priced(s)))].slice(0, 10),
     unclearQty: (Array.isArray(raw?.unclearQty) ? raw.unclearQty : []).filter((t) => counts.has(t)),
     fragile: raw?.fragile === true,
   };

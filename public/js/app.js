@@ -210,7 +210,7 @@ function renderResult(conv) {
   const state = stateOf(f);
   const firstName = conv.guest ? 'there' : conv.name.split(' ')[0];
 
-  if (f.otherItems.length) box.append(note(`Not in the price list: ${f.otherItems.join(', ')}. ${state === 'quote' ? 'The total below does not include it.' : 'Price this by hand.'}`));
+  if (f.otherItems.length && state !== 'out') box.append(note(`Not in the price list: ${f.otherItems.join(', ')}. ${state === 'quote' ? 'The total below does not include it.' : 'Price this by hand.'}`));
   if (state === 'manual') return box;
   if (state === 'out') {
     box.append(note(`${outOfArea(f).join(' and ')} is outside the service area, so there is no quote. Send a polite reply instead.`),
