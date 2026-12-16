@@ -55,6 +55,7 @@ async function parse(conv) {
   conv.fields = fields ?? parseConversation(conv.messages, today());
   conv.source = fields ? 'ai' : 'rules';
   conv.reason = fields ? null : REASONS[reason] ?? REASONS.other;
+  conv.canRetry = !fields && reason !== 'outage' && reason !== 'no_key';
   updateStatus(conv);
   if (conv === current) {
     renderQuote();
@@ -131,7 +132,9 @@ function renderQuote() {
     conv.edited ? el('span', { className: 'badge', textContent: 'Edited by staff' }) : null);
   $('quote').replaceChildren(
     el('div', { className: 'quote-head' }, el('h2', { textContent: 'Quote' }), badges,
-      conv.reason ? el('p', { className: 'why', textContent: conv.reason }) : null),
+      conv.reason ? el('p', { className: 'why', textContent: conv.reason }) : null,
+      conv.canRetry && !conv.edited && !conv.approved
+        ? el('button', { type: 'button', className: 'quiet retry', textContent: 'Try AI again', onclick: () => parse(conv) }) : null),
     renderFields(conv),
     renderResult(conv));
 }

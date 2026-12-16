@@ -50,3 +50,17 @@ test('only one call is made when the first model answers', async () => {
   await call();
   assert.equal(n, 1);
 });
+test('a busy first model is asked again while the backup hangs', async () => {
+  let n = 0;
+  globalThis.fetch = async (url, { signal }) => {
+    if (url.includes('3.6')) return new Promise((_, reject) => { signal.onabort = () => reject(signal.reason); });
+    return n++ ? gemini('{"items":[]}')() : new Response('', { status: 503 });
+  };
+  assert.equal((await call()).ok, true);
+});
+test('a used-up quota is not hammered', async () => {
+  let n = 0;
+  globalThis.fetch = async () => { n++; return new Response('', { status: 429 }); };
+  assert.equal((await call()).reason, 'quota');
+  assert.equal(n, 2);
+});

@@ -82,6 +82,17 @@ export async function POST(request) {
   const ask = (model) => askModel(model, key, chat, today, signal, attempts);
 
   const first = ask(MODELS[0]);
+  // "Busy" errors come back fast, so the quick model is worth asking again.
+  const retry = async () => {
+    for (let i = 0; i < 2; i++) {
+      if (attempts.some((a) => a.result === 429)) break; // out of quota, asking again only makes it worse
+      await new Promise((resolve) => setTimeout(resolve, 400 * (i + 1)));
+      try {
+        return await ask(MODELS[0]);
+      } catch { /* try again */ }
+    }
+    throw new Error('no answer');
+  };
   let timer;
   // Starts as soon as the first model fails, or after a short wait if it is just slow.
   const backup = Promise.race([
@@ -90,7 +101,7 @@ export async function POST(request) {
   ]).then((needed) => (needed ? ask(MODELS[1]) : first));
 
   try {
-    const fields = await Promise.any([first, backup]);
+    const fields = await Promise.any([first.catch(retry), backup]);
     return Response.json({ ok: true, fields, attempts });
   } catch {
     const results = attempts.map((a) => a.result);

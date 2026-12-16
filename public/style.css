@@ -74,6 +74,7 @@ main > section { min-width: 0; }
 .quote-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
 .badges { display: flex; gap: 6px; flex-wrap: wrap; }
 .why { width: 100%; color: var(--muted); font-size: 13.5px; }
+.retry { margin: -4px 0 -6px -8px; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
 .fields label { display: block; }
 .fields label > span, .items > span { display: block; color: var(--muted); font-size: 13.5px; margin-bottom: 3px; }
