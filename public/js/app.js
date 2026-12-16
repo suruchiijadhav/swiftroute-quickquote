@@ -5,12 +5,14 @@ import { checkAvailability, outOfArea, outOfAreaMessage, priceQuote, quoteMessag
 
 const $ = (id) => document.getElementById(id);
 const today = todayInUAE;
-const LLM_TIMEOUT_MS = 5000;
+const SHOW_RULES_AFTER_MS = 5000; // staff never wait longer than this for a quote
+const LLM_TIMEOUT_MS = 14000; // a late AI answer can still replace it until here
 
 const REASONS = {
   outage: 'Internet is down, so the built-in rules read this message.',
   no_key: 'No AI key is set, so the built-in rules read this message.',
   quota: 'The free AI quota is used up, so the built-in rules read this message.',
+  slow: 'The AI is slow right now, so the built-in rules read this message. This will update if the AI answers.',
   timeout: 'The AI took too long, so the built-in rules read this message.',
   other: 'The AI could not be reached, so the built-in rules read this message.',
 };
@@ -50,17 +52,39 @@ async function parse(conv) {
   const run = ++conv.run; // a newer reply or an outage switch makes this run stale
   Object.assign(conv, { fields: null, approved: null, edited: false, movedFrom: null });
   if (conv === current) renderQuote();
-  const { fields, reason } = await askLLM(conv.messages);
+  const answer = askLLM(conv.messages);
+  const slow = new Promise((resolve) => { setTimeout(resolve, SHOW_RULES_AFTER_MS, { reason: 'slow' }); });
+  const first = await Promise.race([answer, slow]);
   if (run !== conv.run) return;
-  conv.fields = fields ?? parseConversation(conv.messages, today());
+  show(conv, first);
+  if (first.reason !== 'slow') return;
+
+  const late = await answer;
+  if (run !== conv.run) return;
+  // Do not pull the form out from under someone who is using it.
+  const busy = conv === current && document.activeElement?.closest('.fields');
+  show(conv, busy ? { reason: 'timeout' } : late, busy);
+}
+
+function show(conv, { fields, reason }, keepForm = false) {
+  conv.fields = fields ?? (keepForm ? conv.fields : parseConversation(conv.messages, today()));
   conv.source = fields ? 'ai' : 'rules';
   conv.reason = fields ? null : REASONS[reason] ?? REASONS.other;
-  conv.canRetry = !fields && reason !== 'outage' && reason !== 'no_key';
+  conv.waiting = reason === 'slow';
+  conv.canRetry = !fields && !['outage', 'no_key', 'slow'].includes(reason);
   updateStatus(conv);
-  if (conv === current) {
+  if (conv === current && !keepForm) {
     renderQuote();
     $('live').textContent = `${conv.name}: ${conv.status}`;
   }
+}
+
+// Once staff edit or approve, a late AI answer must not change the quote.
+function settle(conv) {
+  if (!conv.waiting) return;
+  conv.run += 1;
+  conv.waiting = false;
+  conv.reason = REASONS.timeout;
 }
 
 function stateOf(f) {
@@ -141,6 +165,7 @@ function renderQuote() {
 
 // Any staff edit reprices at once and withdraws an earlier approval.
 function edit(conv, change, focusKey) {
+  settle(conv);
   Object.assign(conv.fields, change);
   Object.assign(conv, { edited: true, approved: null, movedFrom: null });
   updateStatus(conv);
@@ -244,6 +269,7 @@ function renderResult(conv) {
     box.append(el('button', {
       type: 'button', className: 'primary', textContent: 'Approve quote',
       onclick: () => {
+        settle(conv);
         conv.approved = quoteMessage(firstName, f, today(), conv.movedFrom);
         updateStatus(conv);
         renderQuote();

@@ -8,6 +8,8 @@
 | "Some boxes" was quietly priced as 1 | Same check | Still priced as 1, but staff see a warning to check the quantity |
 | "Pls send ad for job" was read as Abu Dhabi, because AD is a short form | Same check | "AD" only counts next to a route word or another city |
 | A message with a piano warned staff, but the customer's reply left the piano out | Looking at the finished quote in the browser | The reply now says what is not included |
+| Once live, only 4 of 9 messages got an AI answer. The free tier kept returning "503 busy" or stalling | Clicking through the live site with a real key | Retry, and ask a second model if the first fails or takes 2 seconds. That gave 16 of 20 inside the time limit |
+| The other 4 of 20 were just slow, so more retries would not help | Logging every attempt with its result and time | After 5 seconds staff get the rules quote, and a late AI answer updates it, unless they have edited or approved it |
 
 The common thread is that the dangerous failure is not a crash. It is a confident price that is too low. So anything uncertain is shown to staff, and nothing goes out without approval.
 
@@ -33,7 +35,7 @@ The common thread is that the dangerous failure is not a crash. It is a confiden
 
 ## Known limits
 
-- The AI path is tested with mocked replies and failures, not yet with a live API key.
+- The AI runs on a free tier that is often busy and has a limited quota, so some quotes will say "Offline estimate" even when online.
 - An unlisted item the rules do not recognise ("laptop") is not flagged. If it is the only item, staff get the template.
 - The rules do not recognise cities outside the region ("London"), so they ask for the delivery city instead of declining.
 - Vehicle choice ignores quantity, so 50 boxes still says van.

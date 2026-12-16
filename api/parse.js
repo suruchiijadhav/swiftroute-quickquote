@@ -8,7 +8,7 @@ import { normalise } from '../public/js/parser.js';
 // The second model is tried when the first fails or is slow. Free-tier models are often busy.
 const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
 const BACKUP_AFTER_MS = 2000;
-const TIMEOUT_MS = 4500; // the browser gives up at 5000
+const TIMEOUT_MS = 12000; // the browser shows a rules quote after 5 seconds and swaps in a late AI answer
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const prompt = (today) => `You extract delivery details from a chat between a customer and a UAE courier.

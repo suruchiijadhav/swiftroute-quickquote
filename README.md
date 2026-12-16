@@ -27,7 +27,7 @@ If the route, date or items are missing, staff get one short booking template to
 | AI available | Gemini, through `/api/parse` | AI parsed |
 | No internet, no API key, quota used up, or no answer in 5 seconds | Keyword rules in the browser | Offline estimate |
 
-Both return the same fields, and the same code prices them. The AI never sets a price. The "Simulate internet outage" switch shows the fallback.
+Both return the same fields, and the same code prices them. If the AI answers a little after 5 seconds, the quote updates itself, unless staff have already edited or approved it. The AI never sets a price. The "Simulate internet outage" switch shows the fallback.
 
 The page must already be open when the connection drops. Loading it for the first time needs internet.
 
