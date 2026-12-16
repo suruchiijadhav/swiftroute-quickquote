@@ -37,7 +37,7 @@ Return only JSON with these keys:
 - "slot": "morning", "afternoon", "evening" or null. A greeting such as "good morning" is not a slot.
 - "items": array of {"type", "qty"}. type must be one of: ${Object.keys(ITEMS).join(', ')}. Carton = box, washer = washing machine.
 - "otherItems": array of names of things to deliver that fit none of those types.
-- "unclearQty": array of item types mentioned in the plural with no number ("some boxes"). Use qty 1 for those.
+- "unclearQty": array of item types mentioned in the plural with no number ("some boxes"). List them in "items" too, with qty 1.
 - "fragile": true only if the customer says it is fragile or breakable.
 Never guess a missing detail. Never output a price.`;
 

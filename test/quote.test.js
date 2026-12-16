@@ -143,3 +143,8 @@ test('saved AI results match what the rules read from each sample', () => {
     assert.deepEqual(sorted(items), sorted(rules.items), id);
   }
 });
+
+test('an item an LLM lists only as unclear is kept and flagged', () => {
+  const f = normalise({ items: [], otherItems: ['laptop'], unclearQty: ['box', 'gold'] }, TODAY);
+  assert.deepEqual([items(f), f.unclearQty, f.otherItems], [{ box: 1 }, ['box'], ['laptop']]);
+});

@@ -13,6 +13,7 @@
 | The AI returned "Business Bay" as the destination, so a trip inside Dubai was declined as out of area | Checking all five conversations on the live site | The AI's place names now go through the same neighbourhood list as the rules |
 | Retrying Gemini hid its problems rather than fixing them, and used up quota | One simple request could take up to four calls | Tried a paid model (Claude), then chose to stay free: Groq as an independent second provider, so one busy service does not take the AI down |
 | Every visitor opening the inbox spent free quota on the same five messages | Counting the calls my own checks made | Saved real AI results for the samples. Only new text is read live |
+| "My laptop and some boxes" lost the boxes: the AI listed them only as "quantity unclear", and my check threw them away | Testing the live site with both AI keys | An item listed only there is now kept, counted as 1 and flagged to staff |
 
 The common thread is that the dangerous failure is not a crash. It is a confident price that is too low. So anything uncertain is shown to staff, and nothing goes out without approval.
 

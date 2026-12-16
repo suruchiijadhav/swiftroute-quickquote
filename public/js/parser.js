@@ -215,6 +215,9 @@ export function normalise(raw, today) {
   // An LLM sometimes files a priced item ("box") under otherItems.
   const priced = (s) => Object.keys(ITEMS).find((k) => [k, ITEMS[k].plural].some((w) => w.toLowerCase() === s.toLowerCase()));
   for (const s of other) if (priced(s) && !counts.has(priced(s))) counts.set(priced(s), 1);
+  // It may also list "some boxes" only as unclear. Never lose an item: count it as 1 and flag it.
+  const unclear = (Array.isArray(raw?.unclearQty) ? raw.unclearQty : []).filter((t) => Object.hasOwn(ITEMS, t));
+  for (const t of unclear) if (!counts.has(t)) counts.set(t, 1);
   const f = {
     from: place(raw?.from),
     to: place(raw?.to),
@@ -222,7 +225,7 @@ export function normalise(raw, today) {
     slot: SLOTS.includes(raw?.slot) ? raw.slot : null,
     items: [...counts].map(([type, qty]) => ({ type, qty })),
     otherItems: [...new Set(other.filter((s) => !priced(s)))].slice(0, 10),
-    unclearQty: (Array.isArray(raw?.unclearQty) ? raw.unclearQty : []).filter((t) => counts.has(t)),
+    unclearQty: [...new Set(unclear)],
     fragile: raw?.fragile === true,
   };
   return { ...f, missing: findMissing(f) };
