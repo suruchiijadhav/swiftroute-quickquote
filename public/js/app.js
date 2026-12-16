@@ -1,6 +1,6 @@
 import { CITIES, CONVERSATIONS, ITEMS, SLOTS, TEMPLATE } from './data.js';
-import { dayLabel, todayInUAE } from './dates.js';
-import { findMissing, parseConversation } from './parser.js';
+import { addDays, dayLabel, todayInUAE, weekday } from './dates.js';
+import { findMissing, normalise, parseConversation } from './parser.js';
 import { checkAvailability, outOfArea, outOfAreaMessage, priceQuote, quoteMessage } from './pricing.js';
 
 const $ = (id) => document.getElementById(id);
@@ -8,19 +8,15 @@ const today = todayInUAE;
 const SHOW_RULES_AFTER_MS = 5000; // staff never wait longer than this for a quote
 const LLM_TIMEOUT_MS = 14000; // a late AI answer can still replace it until here
 
-const REASONS = {
-  outage: 'Internet is down, so the built-in rules read this message.',
-  no_key: 'No AI key is set, so the built-in rules read this message.',
-  bad_key: 'The AI key was rejected, so the built-in rules read this message.',
-  quota: 'The AI has reached its usage limit, so the built-in rules read this message.',
-  slow: 'The AI is slow right now, so the built-in rules read this message. This will update if the AI answers.',
-  timeout: 'The AI took too long, so the built-in rules read this message.',
-  other: 'The AI could not be reached, so the built-in rules read this message.',
-};
+const OUTAGE = 'Internet is down, so the built-in rules read this message.';
+const BUSY = 'AI is busy right now, so the built-in rules quoted this. Pricing is identical either way.';
+const SAVED = 'Saved AI result for this sample. Your own messages are read live.';
 const STATUS_CLASS = { New: 'new', 'Needs info': 'warn', 'Out of area': 'bad', Quoted: '', Approved: 'ok' };
 
 // fields: current (editable) values. null means the thread needs parsing.
 const convs = CONVERSATIONS.map((c) => ({ ...c, messages: [...c.messages], status: 'New', fields: null, run: 0 }));
+// Real AI results for the sample conversations, saved by scripts/save-samples.js.
+const samples = await fetch('js/samples.json').then((res) => res.json()).catch(() => ({}));
 let current = convs[0];
 let guests = 0;
 
@@ -33,19 +29,32 @@ function el(tag, props = {}, ...children) {
 
 /* ---------- parsing ---------- */
 
-async function askLLM(messages) {
+// Only an untouched sample uses its saved result. Once a customer reply is added, the AI reads it live.
+function savedResult(conv) {
+  const s = samples[conv.id];
+  const sample = CONVERSATIONS.find((c) => c.id === conv.id);
+  const replies = (c) => c.messages.filter((m) => m.from === 'customer').length;
+  if (!s || !sample || replies(conv) !== replies(sample)) return null;
+  const now = today();
+  const date = addDays(now, s.inDays ?? ((s.weekday - weekday(now) + 7) % 7 || 7));
+  return normalise({ ...s, date }, now);
+}
+
+async function askLLM(conv) {
   if ($('outage').checked || !navigator.onLine) return { reason: 'outage' };
+  const saved = savedResult(conv);
+  if (saved) return { fields: saved, saved: true };
   try {
     const res = await fetch('/api/parse', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: messages.map(({ from, text }) => ({ from, text })) }),
+      body: JSON.stringify({ messages: conv.messages.map(({ from, text }) => ({ from, text })) }),
       signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
     });
     const data = await res.json();
-    return data.ok ? { fields: data.fields } : { reason: data.reason };
-  } catch (err) {
-    return { reason: err.name === 'TimeoutError' ? 'timeout' : 'other' };
+    return data.ok ? { fields: data.fields } : { reason: 'busy' };
+  } catch {
+    return { reason: 'busy' };
   }
 }
 
@@ -53,7 +62,7 @@ async function parse(conv) {
   const run = ++conv.run; // a newer reply or an outage switch makes this run stale
   Object.assign(conv, { fields: null, approved: null, edited: false, movedFrom: null });
   if (conv === current) renderQuote();
-  const answer = askLLM(conv.messages);
+  const answer = askLLM(conv);
   const slow = new Promise((resolve) => { setTimeout(resolve, SHOW_RULES_AFTER_MS, { reason: 'slow' }); });
   const first = await Promise.race([answer, slow]);
   if (run !== conv.run) return;
@@ -64,15 +73,15 @@ async function parse(conv) {
   if (run !== conv.run) return;
   // Do not pull the form out from under someone who is using it.
   const busy = conv === current && document.activeElement?.closest('.fields');
-  show(conv, busy ? { reason: 'timeout' } : late, busy);
+  show(conv, busy ? { reason: 'busy' } : late, busy);
 }
 
-function show(conv, { fields, reason }, keepForm = false) {
+function show(conv, { fields, reason, saved }, keepForm = false) {
   conv.fields = fields ?? (keepForm ? conv.fields : parseConversation(conv.messages, today()));
   conv.source = fields ? 'ai' : 'rules';
-  conv.reason = fields ? null : REASONS[reason] ?? REASONS.other;
+  conv.reason = fields ? (saved ? SAVED : null) : reason === 'outage' ? OUTAGE : BUSY;
   conv.waiting = reason === 'slow';
-  conv.canRetry = !fields && !['outage', 'no_key', 'slow'].includes(reason);
+  conv.canRetry = reason === 'busy';
   updateStatus(conv);
   if (conv === current && !keepForm) {
     renderQuote();
@@ -85,7 +94,6 @@ function settle(conv) {
   if (!conv.waiting) return;
   conv.run += 1;
   conv.waiting = false;
-  conv.reason = REASONS.timeout;
 }
 
 function stateOf(f) {

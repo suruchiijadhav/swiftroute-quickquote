@@ -1,0 +1,94 @@
+{
+  "c1": {
+    "model": "gemini",
+    "from": "Dubai",
+    "to": "Abu Dhabi",
+    "slot": "morning",
+    "items": [
+      {
+        "type": "box",
+        "qty": 3
+      },
+      {
+        "type": "fridge",
+        "qty": 1
+      }
+    ],
+    "otherItems": [],
+    "unclearQty": [],
+    "fragile": false,
+    "inDays": 1
+  },
+  "c2": {
+    "model": "gemini",
+    "from": "Sharjah",
+    "to": "Dubai",
+    "slot": null,
+    "items": [
+      {
+        "type": "box",
+        "qty": 2
+      },
+      {
+        "type": "washing machine",
+        "qty": 1
+      }
+    ],
+    "otherItems": [],
+    "unclearQty": [],
+    "fragile": false,
+    "inDays": 1
+  },
+  "c3": {
+    "model": "gemini",
+    "from": "Dubai",
+    "to": "Sharjah",
+    "slot": null,
+    "items": [
+      {
+        "type": "sofa",
+        "qty": 1
+      },
+      {
+        "type": "box",
+        "qty": 2
+      }
+    ],
+    "otherItems": [],
+    "unclearQty": [],
+    "fragile": false,
+    "weekday": 6
+  },
+  "c4": {
+    "model": "gemini",
+    "from": "Dubai",
+    "to": "Dubai",
+    "slot": null,
+    "items": [
+      {
+        "type": "document",
+        "qty": 1
+      }
+    ],
+    "otherItems": [],
+    "unclearQty": [],
+    "fragile": false,
+    "inDays": 0
+  },
+  "c5": {
+    "model": "gemini",
+    "from": null,
+    "to": "Al Ain",
+    "slot": null,
+    "items": [
+      {
+        "type": "box",
+        "qty": 2
+      }
+    ],
+    "otherItems": [],
+    "unclearQty": [],
+    "fragile": false,
+    "weekday": 5
+  }
+}

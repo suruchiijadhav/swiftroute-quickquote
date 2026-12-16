@@ -11,7 +11,8 @@
 | Once live, only 4 of 9 messages got an AI answer. The free tier kept returning "503 busy" or stalling | Clicking through the live site with a real key | Retry, and ask a second model if the first fails or takes 2 seconds. That gave 16 of 20 inside the time limit |
 | The other 4 of 20 were just slow, so more retries would not help | Logging every attempt with its result and time | After 5 seconds staff get the rules quote, and a late AI answer updates it, unless they have edited or approved it |
 | The AI returned "Business Bay" as the destination, so a trip inside Dubai was declined as out of area | Checking all five conversations on the live site | The AI's place names now go through the same neighbourhood list as the rules |
-| Retries hid the free tier's problems rather than fixing them | One simple request could take up to four calls | Switched from Gemini's free tier to Claude Haiku 5.5. It costs a little, but the two-model workaround is gone. The late-answer update stayed, because any service can be slow |
+| Retrying Gemini hid its problems rather than fixing them, and used up quota | One simple request could take up to four calls | Tried a paid model (Claude), then chose to stay free: Groq as an independent second provider, so one busy service does not take the AI down |
+| Every visitor opening the inbox spent free quota on the same five messages | Counting the calls my own checks made | Saved real AI results for the samples. Only new text is read live |
 
 The common thread is that the dangerous failure is not a crash. It is a confident price that is too low. So anything uncertain is shown to staff, and nothing goes out without approval.
 
@@ -38,8 +39,9 @@ The common thread is that the dangerous failure is not a crash. It is a confiden
 
 ## Known limits
 
-- The AI is a paid service, at a small fraction of a cent per message. If the credit runs out, quotes fall back to the rules.
-- `/api/parse` is public and has no rate limit. Request size is capped, and the key needs a spend limit.
+- Both AIs are on free plans with small daily limits. When both are used up, quotes fall back to the rules.
+- `/api/parse` is public and has no rate limit, so one visitor could use up the day's quota. Request size is capped.
+- The inbox samples show saved AI results, and say so on the quote card.
 - An unlisted item the rules do not recognise ("laptop") is not flagged. If it is the only item, staff get the template.
 - The rules do not recognise cities outside the region ("London"), so they ask for the delivery city instead of declining.
 - Vehicle choice ignores quantity, so 50 boxes still says van.
@@ -50,7 +52,7 @@ The common thread is that the dangerous failure is not a crash. It is a confiden
 - Replace click-to-chat with the WhatsApp Business API. Copying messages by hand is the first thing that would break.
 - Keep conversations and quotes in a database, so several staff can share one inbox without answering twice.
 - Read availability from real bookings instead of a fixed list, and reserve the slot on approval.
-- Put staff sign-in and a rate limit in front of `/api/parse`.
+- Move to a paid AI plan, and put staff sign-in and a rate limit in front of `/api/parse`.
 - Let simple, complete quotes go out automatically, and keep approval for large or uncertain ones.
 
 ## With more time

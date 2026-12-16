@@ -9,8 +9,5 @@
   "scripts": {
     "start": "node scripts/dev.js",
     "test": "node --test"
-  },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.21.0"
   }
 }

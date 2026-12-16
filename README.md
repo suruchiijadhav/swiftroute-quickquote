@@ -24,26 +24,27 @@ If the route, date or items are missing, staff get one short booking template to
 
 | | Who reads the message | Badge |
 |---|---|---|
-| AI available | Claude Haiku 5.5, through `/api/parse` | AI parsed |
-| No internet, no API key, usage limit reached, or no answer within 5 seconds | Keyword rules in the browser | Offline estimate |
+| AI available | Gemini, then Groq if Gemini fails or is slow, through `/api/parse` | AI parsed |
+| No internet, no API key, both AIs busy, or no answer within 5 seconds | Keyword rules in the browser | Offline estimate |
 
 Both return the same fields, and the same code prices them. If the AI answers a little after 5 seconds, the quote updates itself, unless staff have already edited or approved it. The AI never sets a price. The "Simulate internet outage" switch shows the fallback.
+
+The five sample conversations use real AI results saved in `public/js/samples.json`, so browsing the inbox makes no live calls. "Try your own message" and "Add customer reply" are read live.
 
 The page must already be open when the connection drops. Loading it for the first time needs internet.
 
 ## Run it
 
-Needs Node 20 or newer.
+Needs Node 20 or newer. There is nothing to install.
 
 ```
-npm install
 npm start     # http://localhost:3000
 npm test
 ```
 
-To use the AI parser locally, copy `.env.example` to `.env`, add a Claude API key from platform.claude.com, and run `node --env-file=.env scripts/dev.js`. On Vercel, set `ANTHROPIC_API_KEY` as an environment variable and redeploy.
+To use the AI parser locally, copy `.env.example` to `.env`, add a free Gemini key (aistudio.google.com), a free Groq key (console.groq.com) or both, and run `node --env-file=.env scripts/dev.js`. On Vercel, set `GEMINI_API_KEY` and `GROQ_API_KEY` as environment variables and redeploy.
 
-The key is only ever read on the server. The endpoint is public, so set a spend limit on the key. Use made-up messages only.
+Keys are only ever read on the server. Use made-up messages only: free AI plans may keep what you send.
 
 ## Code
 
@@ -52,5 +53,6 @@ The key is only ever read on the server. The endpoint is public, so set a spend 
 - `public/js/pricing.js`: price, vehicle, availability and reply text
 - `public/js/app.js`: the interface
 - `api/parse.js`: the optional AI parser
+- `scripts/save-samples.js`: refreshes the saved AI results
 
 See [NOTES.md](NOTES.md) for decisions, mistakes and next steps.

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CONVERSATIONS } from '../public/js/data.js';
 import { todayInUAE } from '../public/js/dates.js';
 import { parseConversation, normalise } from '../public/js/parser.js';
@@ -130,4 +131,15 @@ test('plural with no number is flagged until the customer gives one', () => {
 test('neighbourhoods returned by an LLM become cities', () => {
   const to = (p) => normalise({ to: p }, TODAY).to;
   assert.deepEqual(['Business Bay', 'Deira, Dubai', 'Yas Island', 'Al Ain', 'London'].map(to), ['Dubai', 'Dubai', 'Abu Dhabi', 'Al Ain', 'London']);
+});
+
+test('saved AI results match what the rules read from each sample', () => {
+  const samples = JSON.parse(readFileSync(new URL('../public/js/samples.json', import.meta.url)));
+  for (const { id } of CONVERSATIONS) {
+    const { from, to, slot, fragile, items } = samples[id];
+    const rules = dummy(id);
+    const sorted = (list) => [...list].sort((a, b) => a.type.localeCompare(b.type));
+    assert.deepEqual({ from, to, slot, fragile }, { from: rules.from, to: rules.to, slot: rules.slot, fragile: rules.fragile }, id);
+    assert.deepEqual(sorted(items), sorted(rules.items), id);
+  }
 });
