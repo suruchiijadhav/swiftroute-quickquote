@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONVERSATIONS } from '../public/js/data.js';
 import { todayInUAE } from '../public/js/dates.js';
-import { parseConversation, normalise } from '../public/js/parser.js';
+import { crossCheck, parseConversation, normalise } from '../public/js/parser.js';
 import { checkAvailability, outOfArea, priceQuote, quoteMessage } from '../public/js/pricing.js';
 
 const TODAY = '2026-12-16'; // a Wednesday
@@ -147,4 +147,18 @@ test('saved AI results match what the rules read from each sample', () => {
 test('an item an LLM lists only as unclear is kept and flagged', () => {
   const f = normalise({ items: [], otherItems: ['laptop'], unclearQty: ['box', 'gold'] }, TODAY);
   assert.deepEqual([items(f), f.unclearQty, f.otherItems], [{ box: 1 }, ['box'], ['laptop']]);
+});
+
+test('the rules correct real mistakes the AI made on the live site', () => {
+  const check = (raw, ...texts) => crossCheck(normalise(raw, TODAY), texts.map((text) => ({ from: 'customer', text })), TODAY);
+  assert.equal(check({ date: '2026-12-22', items: [] }, 'some boxes on friday morning').date, '2026-12-18');
+  assert.deepEqual(items(check({ items: [] }, 'how much for a fridge?')), { fridge: 1 });
+  const f = check({ from: 'Dubai', to: 'Al Ain', items: [{ type: 'box', qty: 2 }] }, '2 boxes to Al Ain on Friday?', 'ok then from Dubai to Sharjah');
+  assert.deepEqual([f.from, f.to], ['Dubai', 'Sharjah']);
+});
+
+test('the AI still wins where it reads more than the rules', () => {
+  const f = crossCheck(normalise({ from: 'Dubai', to: 'London', items: [{ type: 'box', qty: 4 }], otherItems: ['laptop'] }, TODAY),
+    [{ from: 'customer', text: 'four or so boxes and a laptop from Dubai to London' }], TODAY);
+  assert.deepEqual([f.to, items(f), f.otherItems], ['London', { box: 4 }, ['laptop']]);
 });

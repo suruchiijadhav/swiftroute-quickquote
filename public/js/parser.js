@@ -230,3 +230,22 @@ export function normalise(raw, today) {
   };
   return { ...f, missing: findMissing(f) };
 }
+
+// The rules double-check the AI. It reads odd wording better, but it can get a
+// weekday wrong, drop an item or miss a correction, and the rules rarely do.
+export function crossCheck(ai, messages, today) {
+  const rules = parseConversation(messages, today);
+  const customer = messages.filter((m) => m.from === 'customer');
+  const reply = customer.length > 1 ? parseConversation(customer.slice(-1), today) : null;
+  const newRoute = reply?.from && reply?.to ? reply : null; // the latest reply states a full route
+  const lost = rules.items.filter((r) => !ai.items.some((i) => i.type === r.type));
+  return normalise({
+    ...ai,
+    from: newRoute?.from ?? ai.from ?? rules.from,
+    to: newRoute?.to ?? ai.to ?? rules.to,
+    date: rules.date ?? ai.date,
+    slot: ai.slot ?? rules.slot,
+    items: [...ai.items, ...lost],
+    unclearQty: [...ai.unclearQty, ...rules.unclearQty.filter((t) => lost.some((i) => i.type === t))],
+  }, today);
+}

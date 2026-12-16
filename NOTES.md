@@ -14,6 +14,7 @@
 | Retrying Gemini hid its problems rather than fixing them, and used up quota | One simple request could take up to four calls | Tried a paid model (Claude), then chose to stay free: Groq as an independent second provider, so one busy service does not take the AI down |
 | Every visitor opening the inbox spent free quota on the same five messages | Counting the calls my own checks made | Saved real AI results for the samples. Only new text is read live |
 | "My laptop and some boxes" lost the boxes: the AI listed them only as "quantity unclear", and my check threw them away | Testing the live site with both AI keys | An item listed only there is now kept, counted as 1 and flagged to staff |
+| With real keys the AI also read "Friday" as a Tuesday, lost the fridge in "how much for a fridge?", and kept Al Ain after the customer changed to Sharjah | Testing the live site with harder messages | The rules now double-check every AI answer: they decide dates they recognise, restore lost items, and apply a new route from the latest reply |
 
 The common thread is that the dangerous failure is not a crash. It is a confident price that is too low. So anything uncertain is shown to staff, and nothing goes out without approval.
 
@@ -22,6 +23,7 @@ The common thread is that the dangerous failure is not a crash. It is a confiden
 - The LLM copes with wording nobody planned for. The rules only know the words on their list.
 - The rules are free, instant and work with no internet. SwiftRoute has outages and almost no budget, so quoting cannot depend on an outside service.
 - Reading a short message is a simple job, so the AI is a small, fast, low-cost model.
+- They cover for each other. The AI reads odd wording, and the rules catch its slips with dates, lost items and corrections.
 - Both return the same fields through the same check, so the rest of the app does not care which one ran.
 
 ## Why the LLM never sets prices

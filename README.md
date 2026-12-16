@@ -27,7 +27,7 @@ If the route, date or items are missing, staff get one short booking template to
 | AI available | Gemini, then Groq if Gemini fails or is slow, through `/api/parse` | AI parsed |
 | No internet, no API key, both AIs busy, or no answer within 5 seconds | Keyword rules in the browser | Offline estimate |
 
-Both return the same fields, and the same code prices them. If the AI answers a little after 5 seconds, the quote updates itself, unless staff have already edited or approved it. The AI never sets a price. The "Simulate internet outage" switch shows the fallback.
+The rules also double-check every AI answer. Both return the same fields, and the same code prices them. If the AI answers a little after 5 seconds, the quote updates itself, unless staff have already edited or approved it. The AI never sets a price. The "Simulate internet outage" switch shows the fallback.
 
 The five sample conversations use real AI results saved in `public/js/samples.json`, so browsing the inbox makes no live calls. "Try your own message" and "Add customer reply" are read live.
 

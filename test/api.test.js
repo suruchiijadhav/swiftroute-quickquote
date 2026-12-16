@@ -35,7 +35,7 @@ test('Groq takes over when Gemini errors, hangs or talks nonsense', async () => 
     globalThis.fetch = (url, { signal }) => (isGroq(url) ? Promise.resolve(groq(BOX)) : bad(signal));
     const { ok, model } = await call();
     assert.equal(ok, true);
-    assert.equal(model, 'openai/gpt-oss-20b');
+    assert.equal(model, 'openai/gpt-oss-120b');
   }
 });
 test('a slow Gemini can still win if Groq fails', async () => {
