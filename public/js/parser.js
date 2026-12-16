@@ -200,7 +200,9 @@ export function normalise(raw, today) {
   const place = (p) => {
     if (typeof p !== 'string' || !p.trim()) return null;
     const name = p.trim().slice(0, 40);
-    return CITIES.find((c) => c.toLowerCase() === name.toLowerCase()) ?? name;
+    // An LLM sometimes returns "Business Bay" instead of Dubai, so use the same place list as the rules.
+    return CITIES.find((c) => c.toLowerCase() === name.toLowerCase())
+      ?? findAll(name.toLowerCase(), PLACES).at(-1)?.name ?? name;
   };
   const counts = new Map();
   for (const it of Array.isArray(raw?.items) ? raw.items : []) {

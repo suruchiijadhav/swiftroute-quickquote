@@ -126,3 +126,8 @@ test('plural with no number is flagged until the customer gives one', () => {
   assert.deepEqual(parse('some boxes and a sofa').unclearQty, ['box']);
   assert.deepEqual(parse('some boxes', '4 boxes').unclearQty, []);
 });
+
+test('neighbourhoods returned by an LLM become cities', () => {
+  const to = (p) => normalise({ to: p }, TODAY).to;
+  assert.deepEqual(['Business Bay', 'Deira, Dubai', 'Yas Island', 'Al Ain', 'London'].map(to), ['Dubai', 'Dubai', 'Abu Dhabi', 'Al Ain', 'London']);
+});
